@@ -1,0 +1,64 @@
+{
+  "dataset": "Polyvore Outfits Subset (Marqo/polyvore)",
+  "total_items": 1403,
+  "total_outfits": 311,
+  "splits": {
+    "train_outfits": 217,
+    "val_outfits": 46,
+    "test_outfits": 48
+  },
+  "training_seconds": 187.24,
+  "category_classifier": {
+    "num_classes": 13,
+    "classes": [
+      "Accessories",
+      "Bags",
+      "Blouses",
+      "Dresses",
+      "Jackets",
+      "Jeans",
+      "Shirts",
+      "Shoes",
+      "Skirts",
+      "Sweaters",
+      "T-Shirts",
+      "Tops",
+      "Trousers"
+    ],
+    "train_samples": 985,
+    "val_samples": 210,
+    "test_samples": 208,
+    "val_top1_acc": 0.8619,
+    "test_top1_acc": 0.8798,
+    "test_top3_acc": 0.9471
+  },
+  "compatibility_prediction": {
+    "train_outfits": 217,
+    "val_outfits": 46,
+    "test_outfits": 48,
+    "val_cp_auc": 0.5619,
+    "test_cp_auc": 0.5273,
+    "cp_test_fitb_acc": 0.2292
+  },
+  "complementary_item_retrieval": {
+    "r@1": 0.0417,
+    "r@5": 0.2292,
+    "r@10": 0.3542,
+    "r@30": 0.8333,
+    "cir_fitb_acc": 0.2979,
+    "queries": 48,
+    "text_conditioned": {
+      "r@1": 0.4583,
+      "r@5": 0.7083,
+      "r@10": 0.8333,
+      "r@30": 0.875,
+      "cir_fitb_acc": 0.9149,
+      "queries": 48
+    }
+  },
+  "checkpoints": [
+    "models/category_classifier_resnet18.pt",
+    "models/outfit_transformer_cp.pt",
+    "models/outfit_transformer_cir.pt"
+  ]
+}

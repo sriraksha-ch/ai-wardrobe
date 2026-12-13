@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  ml_service:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.11-slim
+        WORKDIR /app
+        RUN apt-get update && apt-get install -y libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+        COPY ml/requirements.txt ./ml_requirements.txt
+        RUN pip install --no-cache-dir -r ml_requirements.txt opencv-python-headless faiss-cpu
+        COPY ml/ ./ml/
+        EXPOSE 8001
+        CMD ["uvicorn", "ml.main:app", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.11-slim
+        WORKDIR /app
+        RUN apt-get update && apt-get install -y libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
+        COPY backend/requirements.txt ./backend_requirements.txt
+        RUN pip install --no-cache-dir -r backend_requirements.txt email-validator opencv-python-headless faiss-cpu
+        COPY backend/ ./backend/
+        COPY ml/ ./ml/
+        COPY .env ./
+        EXPOSE 8000
+        CMD ["uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+    depends_on:
+      - ml_service
+    environment:
+      - ML_SERVICE_URL=http://ml_service:8001
+      - DATABASE_URL=sqlite:///./data/wardrobe.db
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile_inline: |
+        FROM node:20-slim AS builder
+        WORKDIR /app
+        COPY package*.json ./
+        RUN npm install
+        COPY . .
+        RUN npm run build
+
+        FROM nginx:alpine
+        COPY --from=builder /app/dist /usr/share/nginx/html
+        EXPOSE 80
+        CMD ["nginx", "-g", "daemon off;"]
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
